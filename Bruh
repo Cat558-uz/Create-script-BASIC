@@ -1,0 +1,359 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local lp = Players.LocalPlayer
+local cam = workspace.CurrentCamera
+
+-- Basico si parecer ia ai eu choro
+-- este prototico foi feito por GHOST todos os direitos vao e ele e nenhuma pessoa pode modificar apos ver este codigo os direitos pertencem e Ghost e kit_cynALT se Violar Estes Direitos Autorais pode receber PROCESSO 
+
+local BASE = "local plr = game.Players.LocalPlayer\n"
+BASE = BASE.."local char = plr.Character or plr.CharacterAdded:Wait()\n"
+BASE = BASE.."local hum = char:WaitForChild('Humanoid')\n\n"
+
+local gui = Instance.new("ScreenGui", lp.PlayerGui)
+gui.ResetOnSpawn = false
+
+-- OPEN
+local open = Instance.new("TextButton", gui)
+open.Size = UDim2.new(0,120,0,40)
+open.Position = UDim2.new(0,10,0.5,-20)
+open.Text = "open SC"
+open.BackgroundColor3 = Color3.fromRGB(30,30,35)
+open.TextColor3 = Color3.new(1,1,1)
+open.Font = Enum.Font.GothamBold
+open.TextSize = 14
+open.Active = true
+open.Draggable = true
+Instance.new("UICorner", open)
+
+-- MAIN
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,520,0,320)
+main.Position = UDim2.new(0.5,-260,0.5,-160)
+main.BackgroundColor3 = Color3.fromRGB(18,18,22)
+main.Visible = false
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main)
+
+-- TITLE
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,30)
+title.BackgroundTransparency = 1
+title.Text = "Creator Scripts ✓"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextColor3 = Color3.new(1,1,1)
+
+-- DESC
+local desc = Instance.new("TextLabel", main)
+desc.Size = UDim2.new(1,-200,0,40)
+desc.Position = UDim2.new(0,190,0,30)
+desc.BackgroundTransparency = 1
+desc.TextColor3 = Color3.fromRGB(180,180,180)
+desc.Font = Enum.Font.Gotham
+desc.TextSize = 12
+desc.TextWrapped = true
+desc.Text = "Use AQ para inserir código"
+
+-- LINE NUMBERS
+local linesLabel = Instance.new("TextLabel", main)
+linesLabel.Size = UDim2.new(0,30,1,-80)
+linesLabel.Position = UDim2.new(0,190,0,70)
+linesLabel.BackgroundColor3 = Color3.fromRGB(10,10,12)
+linesLabel.TextColor3 = Color3.fromRGB(120,120,120)
+linesLabel.Font = Enum.Font.Code
+linesLabel.TextSize = 13
+linesLabel.TextXAlignment = Enum.TextXAlignment.Right
+linesLabel.TextYAlignment = Enum.TextYAlignment.Top
+Instance.new("UICorner", linesLabel)
+
+-- CODE SCROLL
+local codeScroll = Instance.new("ScrollingFrame", main)
+codeScroll.Size = UDim2.new(1,-230,1,-80)
+codeScroll.Position = UDim2.new(0,220,0,70)
+codeScroll.CanvasSize = UDim2.new(0,0,5,0)
+codeScroll.ScrollBarThickness = 4
+codeScroll.BackgroundColor3 = Color3.fromRGB(14,14,18)
+Instance.new("UICorner", codeScroll)
+
+-- CODE BOX
+local codeBox = Instance.new("TextBox", codeScroll)
+codeBox.Size = UDim2.new(1,-10,0,1000)
+codeBox.Position = UDim2.new(0,5,0,5)
+codeBox.BackgroundTransparency = 1
+codeBox.TextColor3 = Color3.fromRGB(120,255,120)
+codeBox.Font = Enum.Font.Code
+codeBox.TextSize = 13
+codeBox.TextXAlignment = Enum.TextXAlignment.Left
+codeBox.TextYAlignment = Enum.TextYAlignment.Top
+codeBox.ClearTextOnFocus = false
+codeBox.MultiLine = true
+codeBox.TextEditable = true
+
+-- SIDE
+local side = Instance.new("ScrollingFrame", main)
+side.Size = UDim2.new(0,170,1,-40)
+side.Position = UDim2.new(0,10,0,35)
+side.BackgroundColor3 = Color3.fromRGB(22,22,26)
+side.ScrollBarThickness = 3
+Instance.new("UICorner", side)
+
+local layout = Instance.new("UIListLayout", side)
+layout.Padding = UDim.new(0,5)
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	side.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y + 10)
+end)
+
+-- INPUT
+local input = Instance.new("TextBox", side)
+input.Size = UDim2.new(1,-10,0,28)
+input.Text = "valor / texto / nome"
+input.BackgroundColor3 = Color3.fromRGB(30,30,35)
+input.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", input)
+
+-- LINE UPDATE + ERROR
+local function updateLines()
+	local text = codeBox.Text
+	local count = 1
+	for _ in text:gmatch("\n") do count += 1 end
+
+	local str = ""
+	for i=1,count do str = str..i.."\n" end
+	linesLabel.Text = str
+
+	local f,err = loadstring(text)
+	if not f then
+		local line = err:match(":(%d+):")
+		desc.Text = "Erro linha "..(line or "?")
+	else
+		desc.Text = "OK"
+	end
+end
+codeBox:GetPropertyChangedSignal("Text"):Connect(updateLines)
+
+-- BASE CHECK
+local function ensureBase()
+	if not codeBox.Text:find("local plr") then
+		codeBox.Text = BASE .. codeBox.Text
+	end
+end
+
+-- AQ
+local function insertCode(text)
+	ensureBase()
+	local txt = codeBox.Text
+	local baseEnd = txt:find("\n\n") or #BASE
+
+	local before = txt:sub(1, baseEnd)
+	local after = txt:sub(baseEnd + 1)
+
+	if after:find("AQ") then
+		after = after:gsub("AQ", text, 1)
+	else
+		after = after.."\n"..text
+	end
+
+	codeBox.Text = before .. after
+end
+
+-- BUTTON
+local function btn(name,descTxt,code)
+	local b = Instance.new("TextButton", side)
+	b.Size = UDim2.new(1,-10,0,26)
+	b.BackgroundColor3 = Color3.fromRGB(35,35,40)
+	b.TextColor3 = Color3.new(1,1,1)
+	b.Text = name
+	Instance.new("UICorner", b)
+
+	b.MouseEnter:Connect(function()
+		desc.Text = descTxt
+	end)
+
+	b.MouseButton1Click:Connect(function()
+		insertCode(code())
+	end)
+end
+
+-- ===== sla man =====
+
+btn("AQ","AQ aonde estiver o script irá pra aonde está ele",function()
+	return "-- coloque AQ para o código ir aonde ele ta ajuda mt"
+end)
+
+
+-- PLAYER
+btn("WalkSpeed","Velocidade",function()
+	return "hum.WalkSpeed = "..input.Text
+end)
+
+btn("JumpPower","Pulo",function()
+	return "hum.JumpPower = "..input.Text
+end)
+
+btn("Health","Vida",function()
+	return "hum.Health = "..input.Text
+end)
+
+btn("MaxHealth","Vida max",function()
+	return "hum.MaxHealth = "..input.Text
+end)
+
+btn("Gravity","Gravidade",function()
+	return "workspace.Gravity = "..input.Text
+end)
+
+btn("FOV","Camera",function()
+	return "workspace.CurrentCamera.FieldOfView = "..input.Text
+end)
+
+-- AÇÕES
+btn("Jump","Forçar pulo",function()
+	return "hum:ChangeState(Enum.HumanoidStateType.Jumping)"
+end)
+
+btn("Sit","Sentar",function()
+	return "hum.Sit = true"
+end)
+
+-- ANIMAÇÃO
+btn("Play Anim","Tocar animação",function()
+	return "local a=Instance.new('Animation') a.AnimationId='rbxassetid://"..input.Text.."' local t=hum:LoadAnimation(a) t:Play()"
+end)
+
+btn("Loop Anim","Loop animação",function()
+	return "local a=Instance.new('Animation') a.AnimationId='rbxassetid://"..input.Text.."' local t=hum:LoadAnimation(a) t.Looped=true t:Play()"
+end)
+
+btn("Stop Anim","Parar animações",function()
+	return "for _,v in pairs(hum:GetPlayingAnimationTracks()) do v:Stop() end"
+end)
+
+-- SCRIPT
+btn("Print","Console",function()
+	return "print('"..input.Text.."')"
+end)
+
+btn("Wait","Tempo",function()
+	return "task.wait("..input.Text..")"
+end)
+
+btn("Comment","Comentário",function()
+	return "-- "..input.Text
+end)
+
+btn("Execute","Loadstring",function()
+	return "loadstring(game:HttpGet('"..input.Text.."'))()"
+end)
+
+btn("Function","Criar function executa chama usando call (nome da função)",function()
+	return "local function "..input.Text.."()\n\nend"
+end)
+
+btn("Call","Chamar função somente si vc já tem uma",function()
+	return input.Text.."()"
+end)
+
+btn("If","If statement",function()
+	return "if true then\n print('ok')\nend"
+end)
+
+btn("For","Loop com print",function()
+	return "for i=1,10 do\n print(i)\nend"
+end)
+
+
+btn("Warn","Warn",function()
+	return "warn('"..input.Text.."')"
+end)
+
+btn("Error","Error",function()
+	return "error('"..input.Text.."')"
+end)
+
+btn("Notify Core","Notificação",function()
+	return "game.StarterGui:SetCore('SendNotification',{Title='Script',Text='"..input.Text.."',Duration=3})"
+end)
+
+btn("print Executor","printa no console o executor pode ser editado",function()
+	return "local function detectExecutor()\n if identifyexecutor then\n  return identifyexecutor()\n elseif syn then\n  return 'Synapse X4'\n elseif KRNL_LOADED then\n  return 'KRNL 4'\n elseif is_sirhurt_closure then\n  return 'SirHurt'\n elseif pebc_execute then\n  return 'ProtoSmasher'\n elseif getexecutorname then\n  return getexecutorname()\n else\n  return '???'\n end\nend\n\nprint(detectExecutor())"
+end)
+
+-- EVENTOS
+btn("IfSay","Falar",function()
+	return "plr.Chatted:Connect(function(msg)\n if msg=='"..input.Text.."' then\n  print('ok')\n end\nend)"
+end)
+
+btn("Make Loop","Loop com delay 0.05",function()
+	return "while task.wait(0.05) do\n print('loop')\nend"
+end)
+
+
+btn("Player Join","Entrar",function()
+	return "game.Players.PlayerAdded:Connect(function(p)\n print(p.Name)\nend)"
+end)
+
+btn("Say","Faz você falar no chat",function()
+	return "local t='"..input.Text.."'\nlocal txt=game:GetService('TextChatService')\nif txt.ChatVersion==Enum.ChatVersion.TextChatService then\n txt.TextChannels.RBXGeneral:SendAsync(t)\nelse\n game:GetService('ReplicatedStorage').DefaultChatSystemChatEvents.SayMessageRequest:FireServer(t,'All')\nend"
+end)
+
+btn("Player Close","Detecta player perto (studs)",function()
+	local dist = tonumber(input.Text) or 10
+	return "game:GetService('RunService').RenderStepped:Connect(function()\n for _,p in pairs(game.Players:GetPlayers()) do\n  if p ~= plr and p.Character and p.Character:FindFirstChild('HumanoidRootPart') and char and char:FindFirstChild('HumanoidRootPart') then\n   local d = (p.Character.HumanoidRootPart.Position - char.HumanoidRootPart.Position).Magnitude\n   if d <= "..dist.." then\n    print(p.Name..' perto')\n   end\n  end\n end\nend)"
+end)
+
+btn("Player Left","Sair",function()
+	return "game.Players.PlayerRemoving:Connect(function(p)\n print(p.Name)\nend)"
+end)
+
+
+-- ADMIN
+btn("Kick","Kick",function()
+	return "plr:Kick('"..input.Text.."')"
+end)
+
+btn("Reset","Reset",function()
+	return "plr.Character:BreakJoints()"
+end)
+
+-- UTIL
+btn("Local Var","Variável",function()
+	return "local "..input.Text.." = "
+end)
+
+btn("Clear","Limpar",function()
+	codeBox.Text = BASE
+	return ""
+end)
+
+btn("Copy","Copiar",function()
+	if setclipboard then setclipboard(codeBox.Text) end
+	return ""
+end)
+
+-- TOGGLE
+local opened = false
+open.MouseButton1Click:Connect(function()
+	opened = not opened
+
+	if opened then
+		main.Visible = true
+		main.Size = UDim2.new(0,0,0,0)
+		TweenService:Create(main,TweenInfo.new(0.25),{
+			Size = UDim2.new(0,520,0,320)
+		}):Play()
+	else
+		local t = TweenService:Create(main,TweenInfo.new(0.25),{
+			Size = UDim2.new(0,0,0,0)
+		})
+		t:Play()
+		t.Completed:Wait()
+		main.Visible = false
+	end
+end)
+
+-- INIT
+codeBox.Text = BASE
+updateLines()
